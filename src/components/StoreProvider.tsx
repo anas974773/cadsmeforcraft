@@ -9,6 +9,9 @@ type StoreContextValue = {
   cart: CartItem[];
   wishlist: number[];
   addToCart: (product: Product) => void;
+  updateCartQuantity: (id: number, quantity: number) => void;
+  removeFromCart: (id: number) => void;
+  clearCart: () => void;
   toggleWishlist: (id: number) => void;
   cartCount: number;
 };
@@ -31,6 +34,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const updateCartQuantity = (id: number, quantity: number) => {
+    setCart((items) => {
+      if (quantity <= 0) {
+        return items.filter((item) => item.id !== id);
+      }
+      return items.map((item) => (item.id === id ? { ...item, quantity } : item));
+    });
+  };
+
+  const removeFromCart = (id: number) => {
+    setCart((items) => items.filter((item) => item.id !== id));
+  };
+
+  const clearCart = () => {
+    setCart([]);
+  };
+
   const toggleWishlist = (id: number) => {
     setWishlist((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]));
   };
@@ -40,6 +60,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cart,
       wishlist,
       addToCart,
+      updateCartQuantity,
+      removeFromCart,
+      clearCart,
       toggleWishlist,
       cartCount: cart.reduce((count, item) => count + item.quantity, 0),
     }),
